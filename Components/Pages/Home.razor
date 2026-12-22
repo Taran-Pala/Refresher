@@ -1,0 +1,25 @@
+﻿@page "/"
+@using System.Diagnostics
+
+<button @onclick="SayHello">Hello</button>
+<pre>@output</pre>
+
+@code {
+    string output = "";
+
+    async Task SayHello()
+    {
+        // Run "echo hello" inside Linux
+        var start = new ProcessStartInfo("wsl.exe")
+        {
+            RedirectStandardOutput = true
+        };
+        start.ArgumentList.Add("echo");
+        start.ArgumentList.Add("hello");
+
+        // Read what Linux sends back and show it
+        using var process = Process.Start(start)!;
+        output = await process.StandardOutput.ReadToEndAsync();
+        await process.WaitForExitAsync();
+    }
+}
